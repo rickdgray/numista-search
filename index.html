@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Numista Coin Picker</title>
+<style>
+  /* ── Tokens ─────────────────────────────────────────────────────── */
+  :root {
+    --ink:        #1a1208;
+    --ink-mid:    #4a3b22;
+    --ink-faint:  #8a7a62;
+    --parchment:  #f5f0e4;
+    --parchment2: #ede6d2;
+    --parchment3: #e2d9c2;
+    --brass:      #b8972a;
+    --brass-dim:  #7a621a;
+    --brass-bg:   #f0e8c8;
+    --silver:     #8a9aaa;
+    --red:        #8b2020;
+    --rule:       #c8b882;
+    --shadow:     rgba(26,18,8,0.18);
+  }
+
+  /* ── Reset & Base ───────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #2a2318;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(255,255,255,0.02) 31px, rgba(255,255,255,0.02) 32px),
+      repeating-linear-gradient(90deg, transparent, transparent 31px, rgba(255,255,255,0.02) 31px, rgba(255,255,255,0.02) 32px);
+    min-height: 100vh;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  /* ── Masthead ───────────────────────────────────────────────────── */
+  .masthead {
+    width: 100%;
+    max-width: 860px;
+    text-align: center;
+    margin-bottom: 1.8rem;
+  }
+  .masthead-rule {
+    border: none;
+    border-top: 3px double var(--brass);
+    margin: 0 0 0.5rem;
+  }
+  .masthead h1 {
+    font-size: 1.05rem;
+    font-family: 'Georgia', serif;
+    font-variant: small-caps;
+    letter-spacing: 0.35em;
+    color: var(--brass);
+    text-transform: uppercase;
+    font-weight: normal;
+    margin-bottom: 0.1rem;
+  }
+  .masthead-sub {
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    font-style: italic;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+  .masthead-rule2 {
+    border: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* ── Card shell ─────────────────────────────────────────────────── */
+  .card {
+    background: var(--parchment);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    box-shadow: 0 4px 24px var(--shadow), inset 0 0 0 1px rgba(184,151,42,0.08);
+    width: 100%;
+    max-width: 860px;
+    padding: 1.6rem 2rem;
+    margin-bottom: 1.2rem;
+  }
+
+  /* ── Search form ────────────────────────────────────────────────── */
+  .search-row1 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.8rem;
+    align-items: end;
+  }
+  .search-row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 0.8rem;
+    align-items: end;
+    margin-top: 0.8rem;
+  }
+  .field { display: flex; flex-direction: column; gap: 0.3rem; }
+  label {
+    font-size: 0.65rem;
+    font-variant: small-caps;
+    letter-spacing: 0.12em;
+    color: var(--ink-mid);
+    font-family: 'Georgia', serif;
+  }
+  input[type="text"], input[type="password"] {
+    background: var(--parchment2);
+    border: 1px solid var(--rule);
+    border-radius: 1px;
+    padding: 0.45rem 0.6rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus, input[type="password"]:focus {
+    border-color: var(--brass);
+    background: #faf6ea;
+  }
+  .btn {
+    background: var(--brass);
+    color: #1a1208;
+    border: none;
+    border-radius: 1px;
+    padding: 0.48rem 1.2rem;
+    font-family: 'Georgia', serif;
+    font-size: 0.78rem;
+    font-variant: small-caps;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+    height: 2.1rem;
+  }
+  .btn:hover { background: #cba830; }
+  .btn:disabled { background: var(--rule); cursor: not-allowed; }
+
+  .api-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.8rem;
+    align-items: end;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .key-note {
+    font-size: 0.65rem;
+    color: var(--ink-faint);
+    font-style: italic;
+    margin-top: 0.25rem;
+  }
+
+  /* ── Issuer dropdown ────────────────────────────────────────────── */
+  .issuer-wrap {
+    position: relative;
+  }
+  .issuer-input-row {
+    display: flex;
+    gap: 0;
+  }
+  .issuer-input-row input {
+    flex: 1;
+    border-radius: 1px 0 0 1px;
+    border-right: none;
+  }
+  .issuer-input-row input:focus {
+    border-color: var(--brass);
+    background: #faf6ea;
+  }
+  .issuer-clear {
+    background: var(--parchment3);
+    border: 1px solid var(--rule);
+    border-left: none;
+    border-radius: 0 1px 1px 0;
+    color: var(--ink-faint);
+    font-size: 0.8rem;
+    padding: 0 0.5rem;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    line-height: 1;
+    transition: color 0.12s;
+  }
+  .issuer-clear.visible { display: flex; }
+  .issuer-clear:hover { color: var(--red); }
+  .issuer-dropdown {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0; right: 0;
+    background: var(--parchment);
+    border: 1px solid var(--brass);
+    border-radius: 1px;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 200;
+    box-shadow: 0 4px 16px var(--shadow);
+    display: none;
+  }
+  .issuer-dropdown.open { display: block; }
+  .issuer-opt {
+    padding: 0.38rem 0.6rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--parchment3);
+  }
+  .issuer-opt:last-child { border-bottom: none; }
+  .issuer-opt:hover, .issuer-opt.active { background: var(--brass-bg); }
+  .issuer-opt-name { color: var(--ink); }
+  .issuer-opt-code {
+    color: var(--ink-faint);
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+  .issuer-opt em {
+    background: #ffe082;
+    font-style: normal;
+    border-radius: 1px;
+    padding: 0 1px;
+  }
+  .issuer-loading {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.74rem;
+    color: var(--ink-faint);
+    font-style: italic;
+  }
+  .issuer-selected-tag {
+    display: none;
+    background: var(--brass-bg);
+    border: 1px solid var(--brass);
+    border-radius: 1px;
+    padding: 0.35rem 0.6rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    color: var(--ink);
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .issuer-selected-tag.visible { display: flex; }
+  .issuer-selected-tag span { flex: 1; }
+  .issuer-selected-tag button {
+    background: none; border: none;
+    color: var(--ink-faint); cursor: pointer;
+    font-size: 0.8rem; padding: 0; line-height: 1;
+  }
+  .issuer-selected-tag button:hover { color: var(--red); }
+
+  /* ── Status / error ─────────────────────────────────────────────── */
+  .status {
+    font-size: 0.75rem;
+    font-family: 'Courier New', monospace;
+    color: var(--ink-faint);
+    margin-top: 0.8rem;
+    min-height: 1.1rem;
+  }
+  .status.error { color: var(--red); }
+  .status.ok    { color: var(--brass-dim); }
+
+  /* ── Results nav ────────────────────────────────────────────────── */
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .results-title {
+    font-size: 0.7rem;
+    font-variant: small-caps;
+    letter-spacing: 0.15em;
+    color: var(--ink-mid);
+  }
+  .nav-controls { display: flex; align-items: center; gap: 0.6rem; }
+  .nav-btn {
+    background: none;
+    border: 1px solid var(--rule);
+    color: var(--brass);
+    font-size: 1rem;
+    width: 2rem;
+    height: 2rem;
+    cursor: pointer;
+    border-radius: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--brass-bg); border-color: var(--brass); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-counter {
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    color: var(--ink-mid);
+    min-width: 4rem;
+    text-align: center;
+  }
+
+  /* ── Coin display ───────────────────────────────────────────────── */
+  .coin-title {
+    font-size: 1.15rem;
+    font-weight: normal;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+    margin-bottom: 0.15rem;
+  }
+  .coin-issuer {
+    font-size: 0.72rem;
+    font-variant: small-caps;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    margin-bottom: 1.2rem;
+  }
+
+  .coin-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.4rem;
+    margin-bottom: 1.4rem;
+  }
+
+  /* ── Coin images ────────────────────────────────────────────────── */
+  .face-block { display: flex; flex-direction: column; gap: 0.4rem; }
+  .face-label {
+    font-size: 0.62rem;
+    font-variant: small-caps;
+    letter-spacing: 0.18em;
+    color: var(--brass-dim);
+    text-align: center;
+  }
+  .face-img-wrap {
+    background: #1a1208;
+    border: 1px solid var(--rule);
+    border-radius: 1px;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    cursor: zoom-in;
+    position: relative;
+    min-height: 8rem;
+  }
+  .face-img-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.2s;
+  }
+  .face-img-wrap:hover img { transform: scale(1.03); }
+  .face-img-wrap .img-placeholder {
+    color: var(--ink-faint);
+    font-size: 0.7rem;
+    font-style: italic;
+    text-align: center;
+    padding: 1rem;
+  }
+  .face-credit {
+    font-size: 0.6rem;
+    color: var(--ink-faint);
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ── Spec table ─────────────────────────────────────────────────── */
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+  }
+  .spec-table tr { border-bottom: 1px solid var(--parchment3); }
+  .spec-table tr:last-child { border-bottom: none; }
+  .spec-table td {
+    padding: 0.35rem 0.4rem;
+    vertical-align: top;
+  }
+  .spec-table td:first-child {
+    font-variant: small-caps;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    white-space: nowrap;
+    padding-right: 0.8rem;
+    width: 30%;
+  }
+  .spec-table td:last-child {
+    font-family: 'Courier New', monospace;
+    color: var(--ink);
+  }
+
+  /* ── Reference badges ───────────────────────────────────────────── */
+  .ref-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .ref-badge {
+    background: var(--brass-bg);
+    border: 1px solid var(--brass);
+    border-radius: 1px;
+    padding: 0.15rem 0.5rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    color: var(--brass-dim);
+    font-weight: bold;
+  }
+
+  /* ── Section divider ────────────────────────────────────────────── */
+  .section-rule {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 1rem 0;
+  }
+  .section-head {
+    font-size: 0.62rem;
+    font-variant: small-caps;
+    letter-spacing: 0.18em;
+    color: var(--brass-dim);
+    margin-bottom: 0.5rem;
+  }
+
+  /* ── Lightbox ───────────────────────────────────────────────────── */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,8,4,0.92);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border: 2px solid var(--brass);
+    box-shadow: 0 0 60px rgba(184,151,42,0.3);
+  }
+  .lightbox-close {
+    position: fixed;
+    top: 1.2rem; right: 1.5rem;
+    color: var(--brass);
+    font-size: 1.8rem;
+    cursor: pointer;
+    line-height: 1;
+    font-family: sans-serif;
+    opacity: 0.8;
+  }
+  .lightbox-close:hover { opacity: 1; }
+
+  /* ── Numista link ───────────────────────────────────────────────── */
+  .numista-link {
+    font-size: 0.68rem;
+    color: var(--brass-dim);
+    text-decoration: none;
+    font-variant: small-caps;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid var(--rule);
+    transition: color 0.12s;
+  }
+  .numista-link:hover { color: var(--brass); border-color: var(--brass); }
+
+  /* ── CORS warning ───────────────────────────────────────────────── */
+  .cors-warn {
+    background: #2a1a1a;
+    border: 1px solid #5a3030;
+    border-radius: 2px;
+    padding: 1rem 1.2rem;
+    font-size: 0.74rem;
+    color: #cc9090;
+    font-family: 'Courier New', monospace;
+    line-height: 1.6;
+    margin-top: 0.8rem;
+    display: none;
+  }
+  .cors-warn.visible { display: block; }
+  .cors-warn strong { color: #e0a0a0; display: block; margin-bottom: 0.4rem; }
+  .cors-warn code {
+    background: #1a0e0e;
+    padding: 0.2rem 0.4rem;
+    border-radius: 1px;
+    font-size: 0.7rem;
+  }
+
+  /* ── Spinner ────────────────────────────────────────────────────── */
+  .spinner {
+    display: inline-block;
+    width: 0.8rem; height: 0.8rem;
+    border: 2px solid var(--rule);
+    border-top-color: var(--brass);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 0.4rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Hidden ─────────────────────────────────────────────────────── */
+  .hidden { display: none !important; }
+
+  /* ── Responsive ─────────────────────────────────────────────────── */
+  @media (max-width: 620px) {
+    .search-row1 { grid-template-columns: 1fr 1fr; }
+    .search-row2 { grid-template-columns: 1fr 1fr; }
+    .search-row2 .btn { grid-column: 1 / -1; }
+    .coin-layout  { grid-template-columns: 1fr; }
+    body { padding: 1rem 0.5rem 3rem; }
+    .card { padding: 1.1rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Masthead -->
+<div class="masthead">
+  <hr class="masthead-rule">
+  <h1>Numista Coin Picker</h1>
+  <p class="masthead-sub">Type identification &amp; reference lookup</p>
+  <hr class="masthead-rule2">
+</div>
+
+<!-- Search card -->
+<div class="card" id="searchCard">
+  <div class="api-row">
+    <div class="field">
+      <label for="apiKey">Numista API Key</label>
+      <input type="password" id="apiKey" placeholder="Your API key" autocomplete="off">
+      <span class="key-note">Saved in your browser's local storage — never transmitted anywhere except api.numista.com</span>
+    </div>
+  </div>
+
+  <!-- Row 1: description, issuer, year -->
+  <div class="search-row1">
+    <div class="field">
+      <label for="qField">Description</label>
+      <input type="text" id="qField" placeholder="e.g. 1000 lira">
+    </div>
+
+    <div class="field">
+      <label>Issuer</label>
+      <div class="issuer-wrap" id="issuerWrap">
+        <!-- Shown while selecting -->
+        <div class="issuer-input-row" id="issuerInputRow">
+          <input type="text" id="issuerSearch" placeholder="Type a country name…" autocomplete="off">
+          <button class="issuer-clear" id="issuerClearBtn" title="Clear" tabindex="-1">&#x2715;</button>
+        </div>
+        <!-- Shown after selection -->
+        <div class="issuer-selected-tag" id="issuerTag">
+          <span id="issuerTagLabel"></span>
+          <button onclick="clearIssuer()" title="Clear selection">&#x2715;</button>
+        </div>
+        <div class="issuer-dropdown" id="issuerDropdown">
+          <div class="issuer-loading" id="issuerLoadingMsg">Loading issuers…</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="yearField">Year</label>
+      <input type="text" id="yearField" placeholder="e.g. 1990 or 1980–1990">
+    </div>
+  </div>
+
+  <!-- Row 2: size, weight, search button -->
+  <div class="search-row2">
+    <div class="field">
+      <label for="sizeField">Diameter (mm)</label>
+      <input type="text" id="sizeField" placeholder="e.g. 25.5 or 24–27">
+    </div>
+    <div class="field">
+      <label for="weightField">Weight (g)</label>
+      <input type="text" id="weightField" placeholder="e.g. 8.1 or 7–9">
+    </div>
+    <button class="btn" id="searchBtn" onclick="doSearch()">Search</button>
+  </div>
+
+  <div class="status" id="statusLine"></div>
+
+  <div class="cors-warn" id="corsWarn">
+    <strong>&#9888; CORS error — direct browser fetch blocked by Numista</strong>
+    Run the included <code>numista_proxy.py</code> locally, then reload this page.<br>
+    <code>pip install flask flask-cors requests</code><br>
+    <code>python numista_proxy.py --key YOUR_API_KEY</code><br>
+    The tool will automatically route through <code>http://localhost:5050</code>.
+  </div>
+</div>
+
+<!-- Coin display card -->
+<div class="card hidden" id="coinCard">
+  <div class="results-header">
+    <span class="results-title" id="resultsTitle">Results</span>
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" title="Previous">&#8592;</button>
+      <span class="nav-counter" id="navCounter">1 / 1</span>
+      <button class="nav-btn" id="nextBtn" onclick="navigate(1)" title="Next">&#8594;</button>
+    </div>
+  </div>
+
+  <div id="coinContent">
+    <!-- populated by JS -->
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close" onclick="closeLightbox()">&#x2715;</span>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────
+let typeIds      = [];
+let typeCache    = {};
+let current      = 0;
+let issuerList   = [];       // [{code, name}] full list
+let selectedIssuerCode = ''; // the chosen issuer code
+let ddActiveIdx  = -1;       // keyboard nav index in dropdown
+
+const BASE  = 'https://api.numista.com/v3';
+const PROXY = 'http://localhost:5050/proxy';
+
+// ── Helpers ───────────────────────────────────────────────────────────
+function apiKey() { return document.getElementById('apiKey').value.trim(); }
+
+function setStatus(msg, cls = '') {
+  const el = document.getElementById('statusLine');
+  el.innerHTML = msg;
+  el.className = 'status ' + cls;
+}
+
+async function apiFetch(path) {
+  const key = apiKey();
+  if (!key) throw new Error('No API key entered.');
+  const directUrl = BASE + path;
+  try {
+    const r = await fetch(directUrl, { headers: { 'Numista-API-Key': key } });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.error_message || `HTTP ${r.status}`);
+    }
+    return r.json();
+  } catch (e) {
+    if (e instanceof TypeError) {
+      const proxyUrl = PROXY + path;
+      const r2 = await fetch(proxyUrl, { headers: { 'Numista-API-Key': key } })
+        .catch(() => { throw e; });
+      if (!r2.ok) {
+        document.getElementById('corsWarn').classList.add('visible');
+        throw new Error('CORS blocked and proxy unreachable. See instructions below.');
+      }
+      document.getElementById('corsWarn').classList.remove('visible');
+      return r2.json();
+    }
+    throw e;
+  }
+}
+
+// ── Issuer dropdown ───────────────────────────────────────────────────
+const issuerSearchEl  = document.getElementById('issuerSearch');
+const issuerDropEl    = document.getElementById('issuerDropdown');
+const issuerTagEl     = document.getElementById('issuerTag');
+const issuerTagLabel  = document.getElementById('issuerTagLabel');
+const issuerInputRow  = document.getElementById('issuerInputRow');
+const issuerClearBtn  = document.getElementById('issuerClearBtn');
+const issuerLoadingMsg = document.getElementById('issuerLoadingMsg');
+
+// Fetch issuers once API key is entered (blur from key field triggers it,
+// or lazily on first focus of issuer input).
+let issuersFetched = false;
+
+async function ensureIssuers() {
+  if (issuersFetched || !apiKey()) return;
+  issuersFetched = true;
+  issuerLoadingMsg.textContent = 'Loading issuers…';
+  try {
+    const data = await apiFetch('/issuers?lang=en');
+    // Keep only leaf issuers (level > 1 where parent exists, or level 1 standalone)
+    // Actually keep all — user may want parent groups too. Sort by name.
+    issuerList = (data.issuers || [])
+      .map(i => ({ code: i.code, name: i.name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    issuerLoadingMsg.textContent = '';
+  } catch(e) {
+    issuerLoadingMsg.textContent = 'Could not load issuers — check API key.';
+    issuersFetched = false;
+  }
+}
+
+document.getElementById('apiKey').addEventListener('blur', () => {
+  if (apiKey()) ensureIssuers();
+});
+
+issuerSearchEl.addEventListener('focus', () => {
+  ensureIssuers();
+  renderDropdown(issuerSearchEl.value);
+  issuerDropEl.classList.add('open');
+});
+
+issuerSearchEl.addEventListener('input', () => {
+  ddActiveIdx = -1;
+  renderDropdown(issuerSearchEl.value);
+  issuerDropEl.classList.add('open');
+  issuerClearBtn.classList.toggle('visible', issuerSearchEl.value.length > 0);
+});
+
+issuerClearBtn.addEventListener('click', () => {
+  issuerSearchEl.value = '';
+  issuerClearBtn.classList.remove('visible');
+  ddActiveIdx = -1;
+  renderDropdown('');
+  issuerSearchEl.focus();
+});
+
+issuerSearchEl.addEventListener('keydown', e => {
+  const items = issuerDropEl.querySelectorAll('.issuer-opt');
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    ddActiveIdx = Math.min(ddActiveIdx + 1, items.length - 1);
+    highlightDd(items);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    ddActiveIdx = Math.max(ddActiveIdx - 1, 0);
+    highlightDd(items);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (ddActiveIdx >= 0 && items[ddActiveIdx]) {
+      items[ddActiveIdx].click();
+    } else if (items.length === 1) {
+      items[0].click();
+    }
+  } else if (e.key === 'Escape') {
+    issuerDropEl.classList.remove('open');
+  } else if (e.key === 'Tab') {
+    issuerDropEl.classList.remove('open');
+  }
+});
+
+document.addEventListener('click', e => {
+  if (!document.getElementById('issuerWrap').contains(e.target)) {
+    issuerDropEl.classList.remove('open');
+  }
+});
+
+function highlightDd(items) {
+  items.forEach((el, i) => el.classList.toggle('active', i === ddActiveIdx));
+  if (items[ddActiveIdx]) {
+    items[ddActiveIdx].scrollIntoView({ block: 'nearest' });
+  }
+}
+
+function renderDropdown(query) {
+  if (issuerList.length === 0) {
+    // Still loading or no data — leave loading message
+    return;
+  }
+  const q = query.trim().toLowerCase();
+  const matches = q
+    ? issuerList.filter(i => i.name.toLowerCase().includes(q)).slice(0, 60)
+    : issuerList.slice(0, 60);
+
+  if (matches.length === 0) {
+    issuerDropEl.innerHTML = '<div class="issuer-loading">No matching issuers</div>';
+    return;
+  }
+
+  issuerDropEl.innerHTML = matches.map(i => {
+    const highlighted = q
+      ? i.name.replace(new RegExp(`(${escRegex(q)})`, 'gi'), '<em>$1</em>')
+      : escHtml(i.name);
+    return `<div class="issuer-opt" data-code="${escHtml(i.code)}" data-name="${escHtml(i.name)}">
+      <span class="issuer-opt-name">${highlighted}</span>
+      <span class="issuer-opt-code">${escHtml(i.code)}</span>
+    </div>`;
+  }).join('');
+
+  issuerDropEl.querySelectorAll('.issuer-opt').forEach(el => {
+    el.addEventListener('click', () => selectIssuer(el.dataset.code, el.dataset.name));
+    el.addEventListener('mouseenter', () => {
+      ddActiveIdx = Array.from(issuerDropEl.querySelectorAll('.issuer-opt')).indexOf(el);
+      highlightDd(issuerDropEl.querySelectorAll('.issuer-opt'));
+    });
+  });
+}
+
+function selectIssuer(code, name) {
+  selectedIssuerCode = code;
+  issuerTagLabel.textContent = name;
+  issuerTagEl.classList.add('visible');
+  issuerInputRow.style.display = 'none';
+  issuerDropEl.classList.remove('open');
+  issuerSearchEl.value = '';
+  issuerClearBtn.classList.remove('visible');
+}
+
+function clearIssuer() {
+  selectedIssuerCode = '';
+  issuerTagEl.classList.remove('visible');
+  issuerInputRow.style.display = '';
+  issuerSearchEl.value = '';
+  issuerClearBtn.classList.remove('visible');
+}
+
+// ── Search ────────────────────────────────────────────────────────────
+async function doSearch() {
+  const q      = document.getElementById('qField').value.trim();
+  const issuer = selectedIssuerCode;
+  const year   = document.getElementById('yearField').value.trim();
+  const size   = document.getElementById('sizeField').value.trim();
+  const weight = document.getElementById('weightField').value.trim();
+
+  if (!q && !issuer && !year && !size && !weight) {
+    setStatus('Enter at least one search parameter.', 'error'); return;
+  }
+  if (!apiKey()) {
+    setStatus('Enter your Numista API key first.', 'error'); return;
+  }
+
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = true;
+  setStatus('<span class="spinner"></span> Searching…');
+  document.getElementById('coinCard').classList.add('hidden');
+  document.getElementById('corsWarn').classList.remove('visible');
+  typeIds = []; typeCache = {}; current = 0;
+
+  try {
+    const qs = [];
+    if (q)      qs.push('q='      + encodeURIComponent(q));
+    if (issuer) qs.push('issuer=' + encodeURIComponent(issuer));
+    if (year)   qs.push('year='   + encodeURIComponent(year));
+    if (size)   qs.push('size='   + encodeURIComponent(size));
+    if (weight) qs.push('weight=' + encodeURIComponent(weight));
+    qs.push('count=50');
+
+    const data = await apiFetch('/types?' + qs.join('&'));
+    if (!data.types || data.types.length === 0) {
+      setStatus('No results found.', 'error'); btn.disabled = false; return;
+    }
+
+    typeIds = data.types.map(t => t.id);
+    setStatus(`Found ${data.count} result${data.count !== 1 ? 's' : ''} — loading first…`, 'ok');
+    await showCoin(0);
+    setStatus(`${data.count} result${data.count !== 1 ? 's' : ''} — use arrows to browse`, 'ok');
+  } catch(e) {
+    setStatus(e.message, 'error');
+  }
+  btn.disabled = false;
+}
+
+// ── Navigation ────────────────────────────────────────────────────────
+async function navigate(dir) {
+  const next = current + dir;
+  if (next < 0 || next >= typeIds.length) return;
+  current = next;
+  await showCoin(current);
+}
+
+// ── Fetch & render a coin ─────────────────────────────────────────────
+async function showCoin(idx) {
+  const id = typeIds[idx];
+  updateNav(idx);
+
+  if (!typeCache[id]) {
+    document.getElementById('coinContent').innerHTML =
+      '<div class="status"><span class="spinner"></span> Loading…</div>';
+    try {
+      typeCache[id] = await apiFetch('/types/' + id);
+    } catch(e) {
+      document.getElementById('coinContent').innerHTML =
+        `<div class="status error">${e.message}</div>`;
+      document.getElementById('coinCard').classList.remove('hidden');
+      return;
+    }
+  }
+
+  renderCoin(typeCache[id], idx);
+  document.getElementById('coinCard').classList.remove('hidden');
+}
+
+function updateNav(idx) {
+  document.getElementById('prevBtn').disabled = (idx === 0);
+  document.getElementById('nextBtn').disabled = (idx === typeIds.length - 1);
+  document.getElementById('navCounter').textContent = `${idx + 1} / ${typeIds.length}`;
+  document.getElementById('resultsTitle').textContent =
+    `${typeIds.length} result${typeIds.length !== 1 ? 's' : ''}`;
+}
+
+// ── Render ────────────────────────────────────────────────────────────
+function renderCoin(c) {
+  const fmt = (v, unit = '') =>
+    (v !== undefined && v !== null && v !== '') ? v + unit : '—';
+
+  const specs = [
+    ['Weight',      fmt(c.weight, ' g')],
+    ['Diameter',    fmt(c.size, ' mm')],
+    ['Thickness',   fmt(c.thickness, ' mm')],
+    ['Shape',       fmt(c.shape)],
+    ['Composition', c.composition?.text || '—'],
+    ['Technique',   c.technique?.text   || '—'],
+    ['Edge',        c.edge?.description || '—'],
+    ['Years',       c.min_year === c.max_year
+                      ? fmt(c.min_year)
+                      : `${fmt(c.min_year)} – ${fmt(c.max_year)}`],
+    ['Type',        c.object_type?.name || c.type || '—'],
+  ];
+
+  const specRows = specs.map(([k,v]) =>
+    `<tr><td>${k}</td><td>${escHtml(String(v))}</td></tr>`
+  ).join('');
+
+  const refs = (c.references || []).map(r =>
+    `<span class="ref-badge">${escHtml(r.catalogue.code)}&nbsp;${escHtml(r.number)}</span>`
+  ).join('');
+
+  const obv = coinFace(c.obverse, 'Obverse');
+  const rev = coinFace(c.reverse, 'Reverse');
+
+  document.getElementById('coinContent').innerHTML = `
+    <div class="coin-title">${escHtml(c.title || 'Unknown')}</div>
+    <div class="coin-issuer">
+      ${escHtml(c.issuer?.name || '')}
+      ${c.url ? `&nbsp;&middot;&nbsp;<a class="numista-link" href="${escHtml(c.url)}" target="_blank">View on Numista &#x2197;</a>` : ''}
+    </div>
+
+    <div class="coin-layout">${obv}${rev}</div>
+
+    <hr class="section-rule">
+    <div class="section-head">Specifications</div>
+    <table class="spec-table"><tbody>${specRows}</tbody></table>
+
+    ${refs ? `<hr class="section-rule">
+    <div class="section-head">Reference Numbers</div>
+    <div class="ref-list">${refs}</div>` : ''}
+  `;
+}
+
+function coinFace(side, label) {
+  if (!side) return `
+    <div class="face-block">
+      <div class="face-label">${label}</div>
+      <div class="face-img-wrap"><div class="img-placeholder">No image</div></div>
+    </div>`;
+
+  const pic    = side.picture || '';
+  const credit = side.picture_copyright || '';
+
+  const imgHtml = pic
+    ? `<img src="${escHtml(pic)}" alt="${label}" loading="lazy"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+            onclick="openLightbox('${escHtml(pic)}')">`
+    : '';
+  const placeholder = `<div class="img-placeholder" style="${pic ? 'display:none' : ''}">No image</div>`;
+
+  return `
+    <div class="face-block">
+      <div class="face-label">${label}</div>
+      <div class="face-img-wrap">${imgHtml}${placeholder}</div>
+      ${credit ? `<div class="face-credit">&copy; ${escHtml(credit)}</div>` : ''}
+    </div>`;
+}
+
+// ── Lightbox ──────────────────────────────────────────────────────────
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lightboxImg').src = '';
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape')      closeLightbox();
+  if (e.key === 'ArrowLeft')   navigate(-1);
+  if (e.key === 'ArrowRight')  navigate(1);
+});
+
+// ── Utility ───────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function escRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Enter key on text inputs
+['qField','yearField','sizeField','weightField'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') doSearch();
+  });
+});
+
+// ── API key persistence ───────────────────────────────────────────────
+const API_KEY_STORAGE = 'numista_picker_api_key';
+const apiKeyEl = document.getElementById('apiKey');
+
+// Save on every change
+apiKeyEl.addEventListener('input', () => {
+  const val = apiKeyEl.value.trim();
+  if (val) {
+    localStorage.setItem(API_KEY_STORAGE, val);
+  } else {
+    localStorage.removeItem(API_KEY_STORAGE);
+  }
+});
+
+// Load on page open, then immediately kick off issuer prefetch
+(function initApiKey() {
+  const saved = localStorage.getItem(API_KEY_STORAGE);
+  if (saved) {
+    apiKeyEl.value = saved;
+    ensureIssuers(); // pre-warm the issuer list
+  }
+})();
+</script>
+</body>
+</html>
